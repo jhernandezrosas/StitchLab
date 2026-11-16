@@ -1,10 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+    <meta charset = "UTF-8">
+    <meta charset = "viewport";
+          content = "width=device-width, initial-scale=1.0">
 
+    <title>StitchLab Editor</title>
+
+    <link rel="icon" type="image/png" href="images/stitchlab-logo.png">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class = "editior-header">
+        <a href = "index.html"> <- Back to Home</a>
+        <h1>StitchLab Editor</h1>
+    </header>
+
+    <main class = "editor-workspace">
+        <h2>Your Design</h2>
+
+        <img id = "editorImage" alt = "uploaded embroidery artwork" hidden>
+
+        <p id = "editorMessage">
+            No Image Selected
+        </p>
+    </main>
+
+    <script src = "js/editor.js"></script>
 </body>
 </html>

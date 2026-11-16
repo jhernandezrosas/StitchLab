@@ -39,3 +39,27 @@ if(imageUpload && preview) {
     });
 }
 
+/* opening StitchLab editor.html - finding the image and temp save in browser */
+
+const startButton = document.getElementById("startDesigning");
+
+if(startButton){
+    startButton.addEventListener("click", function() {
+
+        const preview = document.getElementById("imagePreview");
+
+        if(!preview || preview.hidden || !preview.src) {
+            alert("Please Upload an Image");
+            return;
+        }
+
+        sessionStorage.setItem("stitchlabImage", preview.src);
+        console.log(
+            "Image saved:",
+            sessionStorage.getItem("stitchlabImage") !== null
+        );
+
+        window.location.href = "editor.html";
+
+    });
+}

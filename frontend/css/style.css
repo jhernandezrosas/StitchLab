@@ -267,3 +267,45 @@ body {
 
     line-height: 1.5;
 }
+
+/* editor */
+
+.editor-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 25px 8%;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+    border-bottom: 1px solid #eeeeee;
+}
+
+.editor-header a{
+    color: #a45c8d;
+    text-decoration: none;
+}
+
+.editor-header h1{
+    font-size: 24px;
+}
+
+.editor-workspace{
+    min-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 40px;
+}
+
+#editorImage {
+    max-width: 500px;
+    max-height: 500px;
+    object-fit: contain;
+}
+
+#editorImage[hidden],
+#editorMessage[hidden]{
+    display: none;
+}
