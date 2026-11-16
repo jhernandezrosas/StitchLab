@@ -189,6 +189,26 @@ body {
 
     color: #999;
 }
+
+#startDesigning {
+    margin-top: 20px;
+    padding: 14px 30px;
+    background-color: #ff98b4;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#startDesigning:hover {
+    background-color: #FFB6C1;
+}
+
+#startDesigning[hidden]{
+    display:none;
+}
+
 .preview-container {
     margin-top: 20px;
     width: 100%;

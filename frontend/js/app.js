@@ -27,6 +27,11 @@ if(imageUpload && preview) {
         reader.onload = function (event) {
             preview.src = event.target.result;
             preview.removeAttribute("hidden");
+
+            const startButton =
+                document.getElementById("startDesigning");
+            startButton.removeAttribute("hidden");
+
             console.log("preview hidden:", preview.hidden)
             //preview.hiden = false;
         };
