@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StitchLab</title>
+    <link rel="icon" type="image/png" href="images/stitchlab-logo.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a href="index.html" class="logo">
+        <img src="images/stitchlab-logo.png" width="140" alt="StitchLab">
+
+    </a>
+
+    <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">My Designs</a>
+        <a href="editor.html">Editor</a>
+
+        <button class="new-design">
+            + New Design
+        </button>
+    </div>
+
+</nav>
+
+
+<main class="hero">
+
+    <div class="hero-text">
+
+        <p class="label">EMBROIDERY DESIGN STUDIO</p>
+
+        <h1>
+            Turn your ideas into
+            <span>stitches.</span>
+        </h1>
+
+        <p class="description">
+            Upload your artwork and transform it into an
+            embroidery-ready design with StitchLab.
+        </p>
+
+    </div>
+
+
+    <div class="upload-card">
+
+        <div class="thread-icon">
+            🧵
+        </div>
+
+        <h2>Create a New Design</h2>
+
+        <p>
+            Upload an image to start creating your embroidery design.
+        </p>
+
+        <label for="imageUpload" class="upload-button">
+            Choose Image
+        </label>
+
+        <input
+                type="file"
+                id="imageUpload"
+                accept=".png,.jpg,.jpeg"
+                hidden
+        >
+
+        <p class="file-types">
+            PNG • JPG • JPEG
+        </p>
+        <img
+            id="imagePreview"
+            alt="Your Embroidery Design Preview"
+            hidden
+        >
+
+    </div>
+
+</main>
+
+
+<section class="features">
+
+    <div class="feature">
+        <h3>01</h3>
+        <h2>Upload</h2>
+        <p>Start with your own artwork or illustration.</p>
+    </div>
+
+    <div class="feature">
+        <h3>02</h3>
+        <h2>Customize</h2>
+        <p>Adjust colors, stitch types, size and embroidery settings.</p>
+    </div>
+
+    <div class="feature">
+        <h3>03</h3>
+        <h2>Export</h2>
+        <p>Prepare your finished design for your embroidery machine.</p>
+    </div>
+
+</section>
+
+
+<script src="js/app.js"></script>
+
+</body>
+
+</html>

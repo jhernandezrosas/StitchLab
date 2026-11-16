@@ -1,0 +1,17 @@
+
+.idea/
+
+__pycache__/
+*.pyc
+
+.venv/
+venv/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+dist/
+build/
