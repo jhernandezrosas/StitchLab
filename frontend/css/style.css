@@ -269,43 +269,168 @@ body {
 }
 
 /* editor */
-
 .editor-header {
     display: flex;
     align-items: center;
-    gap: 30px;
-    padding: 25px 8%;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+    justify-content: space-between;
+    padding: 20px 40px;
+    background-color: white;
     border-bottom: 1px solid #eeeeee;
 }
 
-.editor-header a{
-    color: #a45c8d;
-    text-decoration: none;
-}
-
-.editor-header h1{
+.editor-header h1 {
     font-size: 24px;
+    color: #252525;
+    margin: 0;
 }
 
-.editor-workspace{
-    min-height: 75vh;
-    display: flex;
-    flex-direction: column;
+.editor-header .back-link {
+    display: inline-flex;
     align-items: center;
+    gap: 8px;
+
+    padding: 12px 18px;
+    background-color: #ff97b5;
+    color: white;
+
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.editor-header .back-link:hover {
+    background-color: #ec789b;
+}
+
+.stitchlab-editor {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) 250px;
+    min-height: calc(100vh - 90px);
+}
+
+.editor-toolbar {
+    background: white;
+    padding: 25px 15px;
+    border-right: 1px solid #eeeeee;
+}
+
+.editor-toolbar h3 {
+    margin-bottom: 20px;
+}
+
+.editor-toolbar button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #f1dce4;
+    border-radius: 8px;
+    background: #f9f2f5;
+    text-align: left;
+}
+
+.editor-toolbar button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.design-workspace {
+    padding: 30px;
+    background: #faf7f8;
+    text-align: center;
+    min-width: 0;
+}
+
+.design-workspace h2 {
+    margin-bottom: 25px;
+}
+
+.design-canvas {
+    min-height: 500px;
+    padding: 25px;
+    background: white;
+    border: 2px dashed #e7cdd8;
+    border-radius: 12px;
+    display: flex;
     justify-content: center;
-    gap: 20px;
-    padding: 40px;
+    align-items: center;
+    overflow: auto;
 }
 
 #editorImage {
-    max-width: 500px;
-    max-height: 500px;
+    max-width: 100%;
+    height: auto;
     object-fit: contain;
 }
 
 #editorImage[hidden],
-#editorMessage[hidden]{
+#editorMessage[hidden] {
     display: none;
+}
+
+.editor-settings {
+    background: white;
+    padding: 25px 20px;
+    border-left: 1px solid #eeeeee;
+}
+
+.editor-settings h3 {
+    margin-bottom: 25px;
+}
+
+.editor-settings label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: 600;
+}
+
+.editor-settings input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.editor-settings .aspect-ratio-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal;
+}
+
+#convertDesign {
+    width: 100%;
+    margin-top: 30px;
+    padding: 14px;
+    background: #ff97b5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+
+#convertDesign:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 850px) {
+
+    .stitchlab-editor {
+        grid-template-columns: 1fr;
+    }
+
+    .editor-toolbar,
+    .editor-settings {
+        border: none;
+    }
+
+    .editor-toolbar button {
+        display: inline-block;
+        width: auto;
+        margin-right: 8px;
+    }
 }

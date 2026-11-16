@@ -54,10 +54,7 @@ if(startButton){
         }
 
         sessionStorage.setItem("stitchlabImage", preview.src);
-        console.log(
-            "Image saved:",
-            sessionStorage.getItem("stitchlabImage") !== null
-        );
+
 
         window.location.href = "editor.html";
 

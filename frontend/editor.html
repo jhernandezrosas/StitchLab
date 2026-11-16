@@ -13,19 +13,61 @@
 </head>
 
 <body>
-    <header class = "editior-header">
-        <a href = "index.html"> <- Back to Home</a>
+    <header class = "editor-header">
+
+        <a href = "index.html" class="back-link">
+            <- Back to Home
+        </a>
+
         <h1>StitchLab Editor</h1>
+
     </header>
 
-    <main class = "editor-workspace">
-        <h2>Your Design</h2>
+    <main class = "stitchlab-editor">
 
-        <img id = "editorImage" alt = "uploaded embroidery artwork" hidden>
+        <aside class = "editor-toolbar">
+            <h3>Tools</h3>
 
-        <p id = "editorMessage">
-            No Image Selected
-        </p>
+            <button type = "button" disabled>Select</button>
+            <button type = "button" disabled>Move</button>
+            <button type = "button" disabled>Rotate</button>
+            <button type = "button" disabled>Zoom</button>
+        </aside>
+
+        <section class = "design-workspace">
+
+            <h2>Your Design</h2>
+            <div class = "design-canvas">
+                 <img id = "editorImage" alt = "uploaded embroidery artwork" hidden>
+                <p id = "editorMessage">
+                    No Image Selected
+                </p>
+            </div>
+        </section>
+
+        <aside class = "editor-settings">
+            <h3>Design Settings</h3>
+
+            <label for = "designWidth">
+                Width (mm)
+            </label>
+            <input type = "number" id = "designWidth" value = "100" min = "1" max = "300">
+
+            <label for = "designHeight">
+                Height (mm)
+            </label>
+            <input type = "number" id = "designHeight" value = "100" min = "1" max = "300">
+
+            <label class = "aspect-ratio-option">
+                <input type = "checkbox" id = "lockAspectRatio" checked>
+                Lock Aspect Ratio
+            </label>
+
+            <button type = "button" id = "convertDesign" disabled>
+                Convert to Stitches
+            </button>
+        </aside>
+
     </main>
 
     <script src = "js/editor.js"></script>
