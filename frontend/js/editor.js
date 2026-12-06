@@ -20,39 +20,47 @@ let aspectRatio = 1;
 // approx number of CSS pixels per mm
 const pixelsPerMM = 96 / 25.4;
 
-function updateImageSize(changedDimension) {
+const dimensionError = document.getElementById("dimensionError");
+const minDimension = 1;
+const maxDimension = 300;
 
-    // reading the width and height entered by the user
+function isValidDimension(dimension){
+    return Number.isFinite(dimension) &&
+        dimension >= minDimension &&
+        dimension <= maxDimension;
+}
+
+function updateImageSize(changedDimension) {
+    if (!editorImage.naturalWidth) {
+        return;
+    }
     let widthMM = Number(widthInput.value);
     let heightMM = Number(heightInput.value);
 
-    // checking if either dimension is invalid - stop
+    if (lockAspectRatio.checked) {
+        if (changedDimension === "width") {
+            heightMM = widthMM / aspectRatio;
+
+        } else if (changedDimension === "height") {
+            widthMM = heightMM * aspectRatio;
+        }
+    }
     if (
-        !Number.isFinite(widthMM) ||
-        !Number.isFinite(heightMM) ||
-        widthMM <= 0 ||
-        heightMM <= 0 ||
-        widthMM > 300 ||
-        heightMM > 300
+        !isValidDimension(widthMM) ||
+        !isValidDimension(heightMM)
     ) {
+        dimensionError.textContent =
+            "Design dimensions must be between 1 and 300 mm.";
+
+        dimensionError.removeAttribute("hidden");
         return;
     }
 
-    if (lockAspectRatio.checked) {
+    dimensionError.setAttribute("hidden", "");
 
-        if (changedDimension === "width") {
-
-            heightMM = widthMM / aspectRatio;
-
-            heightInput.value = heightMM.toFixed(1);
-
-        } else if (changedDimension === "height") {
-
-            widthMM = heightMM * aspectRatio;
-
-            widthInput.value = widthMM.toFixed(1);
-        }
-    }
+    // Update the input fields with valid dimensions.
+    widthInput.value = widthMM.toFixed(1);
+    heightInput.value = heightMM.toFixed(1);
 
     editorImage.style.width =
         (widthMM * pixelsPerMM) + "px";
@@ -60,10 +68,14 @@ function updateImageSize(changedDimension) {
     editorImage.style.height =
         (heightMM * pixelsPerMM) + "px";
 
-    console.log("Design size:", widthMM, "x", heightMM, "mm");
+    console.log(
+        "Design size:",
+        widthMM,
+        "x",
+        heightMM,
+        "mm"
+    );
 }
-
-
 if (savedImage) {
 
     editorImage.onload = function () {
@@ -71,7 +83,7 @@ if (savedImage) {
         aspectRatio =
             editorImage.naturalWidth / editorImage.naturalHeight;
 
-        const initialWidth = 100;
+        const initialWidth = aspectRatio >= 1 ? 100 : 100 * aspectRatio;
 
         const initialHeight = initialWidth / aspectRatio;
 
