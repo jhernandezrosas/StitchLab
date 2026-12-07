@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
     <meta charset = "UTF-8">
-    <meta charset = "viewport";
-          content = "width=device-width, initial-scale=1.0">
+    <meta charset = "viewport" content = "width=device-width, initial-scale=1.0">
 
     <title>StitchLab Editor</title>
 
@@ -38,7 +37,10 @@
 
             <h2>Your Design</h2>
             <div class = "design-canvas">
-                 <img id = "editorImage" alt = "uploaded embroidery artwork" hidden>
+                <img id = "editorImage" alt = "uploaded embroidery artwork" hidden>
+
+                <canvas id = "stitchPreview" hidden></canvas>
+
                 <p id = "editorMessage">
                     No Image Selected
                 </p>
@@ -50,6 +52,10 @@
 
                 <button id="processedView" class="preview-button" disabled>
                     Processed Image
+                </button>
+
+                <button id="stitchView" class="preview-button" disabled>
+                    Stitch Preview
                 </button>
             </div>
         </section>
@@ -76,8 +82,8 @@
                 <input type="checkbox" id="removeBackground">
                 Remove Background
             </label>
-            <p id="dimensionError" hidden><</p>
 
+            <p id="dimensionError" hidden></p>
 
             <button type = "button" id = "convertDesign" disabled>
                 Convert to Stitches

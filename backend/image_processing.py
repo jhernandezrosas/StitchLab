@@ -67,6 +67,77 @@ def reduce_colors(image, num_colors=8):
     return Image.fromarray(image_array)
 
 
+def merge_similar_colors(image, threshold=50):
+    image_array = np.array(image.convert("RGBA"))
+
+    rgb_array = image_array[:, :, :3]
+    alpha_channel = image_array[:, :, 3]
+
+    visible_mask = alpha_channel >= 128
+    visible_pixels = rgb_array[visible_mask]
+
+    if len(visible_pixels) == 0:
+        return Image.fromarray(image_array)
+
+    colors, counts = np.unique(
+        visible_pixels,
+        axis=0,
+        return_counts=True
+    )
+
+    sorted_indices = np.argsort(-counts)
+
+    dominant_colors = []
+    color_mapping = {}
+
+    for index in sorted_indices:
+
+        color = colors[index]
+
+        if not dominant_colors:
+            dominant_colors.append(color)
+            color_mapping[tuple(color)] = color
+            continue
+
+        distances = [
+            np.linalg.norm(
+                color.astype(np.float32) -
+                dominant.astype(np.float32)
+            )
+            for dominant in dominant_colors
+        ]
+
+        closest_index = int(np.argmin(distances))
+
+        if distances[closest_index] <= threshold:
+
+            color_mapping[tuple(color)] = (
+                dominant_colors[closest_index]
+            )
+
+        else:
+
+            dominant_colors.append(color)
+            color_mapping[tuple(color)] = color
+
+    original_rgb = rgb_array.copy()
+
+    for original_color, merged_color in color_mapping.items():
+
+        color_mask = (
+            np.all(original_rgb == original_color, axis=2)
+            & visible_mask
+        )
+
+        rgb_array[color_mask] = merged_color
+
+    print("----- COLOR MERGING -----")
+    print("Colors before merging:", len(colors))
+    print("Colors after merging:", len(dominant_colors))
+    print("Color distance threshold:", threshold)
+    print("-------------------------")
+
+    return Image.fromarray(image_array)
 
 
 def detect_contours(image, min_area=50):
@@ -127,7 +198,8 @@ def detect_contours(image, min_area=50):
             detected_contours.append({
                 "color": color.tolist(),
                 "contours": contours,
-                "hierarchy": hierarchy
+                "hierarchy": hierarchy,
+                "mask": filtered_mask
             })
 
     return detected_contours

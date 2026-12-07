@@ -499,3 +499,13 @@ body {
 #processedPreview[hidden] {
     display: none;
 }
+
+#stitchPreview {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+#stitchPreview[hidden] {
+    display: none;
+}

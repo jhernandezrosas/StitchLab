@@ -26,11 +26,22 @@ const removeBackground = document.getElementById("removeBackground");
 const originalView = document.getElementById("originalView");
 const processedView = document.getElementById("processedView");
 
+const stitchView = document.getElementById("stitchView");
+const stitchPreview = document.getElementById("stitchPreview");
+const stitchContext = stitchPreview.getContext("2d");
+
+const stitchPixelsPerMM = 10;
+
 let processedImageData = null;
+
+let stitchData = null;
+let embroideryData = null;
+
 let isProcessing = false;
 
 convertDesign.disabled = true;
 processedView.disabled = true;
+stitchView.disabled = true;
 
 
 function isValidDimension(dimension) {
@@ -126,35 +137,52 @@ function switchPreview(view) {
     const processedPreview =
         document.getElementById("processedPreview");
 
+    editorImage.hidden = true;
+    stitchPreview.hidden = true;
+
+    if (processedPreview) {
+        processedPreview.hidden = true;
+    }
+
+    originalView.classList.remove("active");
+    processedView.classList.remove("active");
+    stitchView.classList.remove("active");
+
     if (view === "processed" && processedPreview) {
 
-        editorImage.hidden = true;
         processedPreview.hidden = false;
-
-        originalView.classList.remove("active");
         processedView.classList.add("active");
+
+    } else if (view === "stitch" && stitchData) {
+
+        stitchPreview.hidden = false;
+        stitchView.classList.add("active");
 
     } else {
 
         editorImage.hidden = !savedImage;
-
-        if (processedPreview) {
-            processedPreview.hidden = true;
-        }
-
         originalView.classList.add("active");
-        processedView.classList.remove("active");
+
     }
 }
-
 
 function invalidateProcessedPreview() {
 
     processedImageData = null;
+    stitchData = null;
+    embroideryData = null;
 
     switchPreview("original");
 
     processedView.disabled = true;
+    stitchView.disabled = true;
+
+    stitchContext.clearRect(
+        0,
+        0,
+        stitchPreview.width,
+        stitchPreview.height
+    );
 
     const processedPreview =
         document.getElementById("processedPreview");
@@ -166,6 +194,97 @@ function invalidateProcessedPreview() {
     processingMessage.hidden = true;
 }
 
+function mmToCanvas(x, y) {
+    return {
+        x: x * stitchPixelsPerMM,
+        y: y * stitchPixelsPerMM
+    };
+}
+
+
+function setupStitchCanvas(widthMM, heightMM) {
+    stitchPreview.width =
+        Math.round(widthMM * stitchPixelsPerMM);
+
+    stitchPreview.height =
+        Math.round(heightMM * stitchPixelsPerMM);
+
+    stitchPreview.style.width =
+        (widthMM * pixelsPerMM) + "px";
+
+    stitchPreview.style.height =
+        (heightMM * pixelsPerMM) + "px";
+
+    stitchContext.clearRect(
+        0,
+        0,
+        stitchPreview.width,
+        stitchPreview.height
+    );
+}
+
+function drawStitchPath(path, color) {
+    if (path.length < 2) {
+        return;
+    }
+
+    stitchContext.beginPath();
+
+    stitchContext.strokeStyle =
+        `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+
+    stitchContext.lineWidth = 2;
+    stitchContext.lineCap = "round";
+    stitchContext.lineJoin = "round";
+
+    const start = mmToCanvas(path[0][0], path[0][1]);
+
+    stitchContext.moveTo(start.x, start.y);
+
+    for (let i = 1; i < path.length; i++) {
+        const point = mmToCanvas(path[i][0], path[i][1]);
+
+        stitchContext.lineTo(point.x, point.y);
+    }
+
+    stitchContext.stroke();
+}
+
+function drawRunningStitches() {
+    if (!stitchData) {
+        return;
+    }
+
+    for (const group of stitchData.colorGroups) {
+        for (const path of group.runningPaths) {
+            drawStitchPath(path, group.color);
+        }
+    }
+}
+
+function drawFillStitches() {
+    if (!stitchData) {
+        return;
+    }
+
+    for (const group of stitchData.colorGroups) {
+        for (const path of group.fillPaths) {
+            drawStitchPath(path, group.color);
+        }
+    }
+}
+
+function drawEmbroideryDesign() {
+    if (!stitchData) {
+        return;
+    }
+
+    for (const group of stitchData.colorGroups) {
+        for (const path of group.paths) {
+            drawStitchPath(path, group.color);
+        }
+    }
+}
 
 async function processImage() {
 
@@ -230,12 +349,58 @@ async function processImage() {
             throw new Error("No processed image was returned.");
         }
 
+
         processingMessage.textContent =
-            result.message +
-            " Colors: " + result.colorCount +
-            " | Contours: " + result.contourCount;
+            "Design converted successfully!" +
+            " | Colors: " + result.colorCount +
+            " | Stitches: " + result.stitchData.totalStitches.toLocaleString();
 
         processedImageData = result.processedImage;
+
+
+        stitchData = result.stitchData;
+        embroideryData = result.embroideryData;
+
+        setupStitchCanvas(result.width, result.height);
+
+        drawEmbroideryDesign();
+
+        console.log("Canvas ready:", stitchContext !== null);
+        console.log("Stitch color groups:", stitchData.colorGroups);
+        console.log("First stitch path:", stitchData.colorGroups[0]?.paths[0]);
+
+        console.log("Canvas width:", stitchPreview.width);
+        console.log("Canvas height:", stitchPreview.height);
+        console.log("Coordinate conversion test:", mmToCanvas(20, 30));
+
+        console.log("Stitch data:", stitchData);
+        console.log("Embroidery data:", embroideryData);
+
+        console.log(
+            "Total stitches:",
+            stitchData.totalStitches
+        );
+
+        console.log(
+            "Running stitches:",
+            stitchData.totalRunningStitches
+        );
+
+        console.log(
+            "Fill stitches:",
+            stitchData.totalFillStitches
+        );
+
+        console.log(
+            "Jump commands:",
+            embroideryData.jumpCount
+        );
+
+        console.log(
+            "Total commands:",
+            embroideryData.totalCommands
+        );
+
 
         const existingPreview =
             document.getElementById("processedPreview");
@@ -263,8 +428,9 @@ async function processImage() {
         );
 
         processedView.disabled = false;
+        stitchView.disabled = false;
 
-        switchPreview("processed");
+        switchPreview("stitch");
 
         console.log("Backend response:", result);
 
@@ -350,5 +516,9 @@ processedView.addEventListener("click", function () {
     switchPreview("processed");
 });
 
+stitchView.addEventListener("click", function () {
+
+    switchPreview("stitch");
+});
 
 convertDesign.addEventListener("click", processImage);

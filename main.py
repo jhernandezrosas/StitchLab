@@ -1,12 +1,14 @@
 
 from flask import Flask, send_from_directory, request, jsonify
+from backend.stitch_generation import (generate_design_stitches, generate_embroidery_commands)
 from backend.image_processing import (
     decode_image,
     resize_image,
     reduce_colors,
     detect_contours,
     remove_background,
-    encode_image)
+    encode_image,
+    merge_similar_colors)
 from PIL import Image
 import math
 import numpy as np
@@ -106,6 +108,10 @@ def process_image():
         print("Background removal: Disabled")
 
     reduced_image = reduce_colors(processed_image, 8)
+    reduced_image = merge_similar_colors(
+        reduced_image,
+        threshold=50
+    )
 
     reduced_array = np.array(reduced_image.convert("RGBA"))
 
@@ -119,6 +125,107 @@ def process_image():
     print("Reduced visible color count:", len(colors))
 
     contour_data = detect_contours(reduced_image)
+
+    for region in contour_data:
+        print(
+            "Color:", region["color"],
+            "| Mask dimensions:", region["mask"].shape,
+            "| Fillable pixels:", np.count_nonzero(region["mask"])
+        )
+
+
+    stitch_data = generate_design_stitches(
+        contour_data,
+        max_stitch_length=2.5,
+        row_spacing_mm=0.4
+    )
+
+
+    embroidery_data = generate_embroidery_commands(
+        stitch_data
+    )
+
+    print("----- EMBROIDERY COMMANDS -----")
+
+    print(
+        "Stitch commands:",
+        embroidery_data["stitchCount"]
+    )
+
+    print(
+        "Jump commands:",
+        embroidery_data["jumpCount"]
+    )
+
+    print(
+        "Color changes:",
+        embroidery_data["colorChangeCount"]
+    )
+
+    print(
+        "Total embroidery commands:",
+        embroidery_data["totalCommands"]
+    )
+
+    print(
+        "Stitch count matches:",
+        embroidery_data["stitchCount"] ==
+        stitch_data["totalStitches"]
+    )
+
+    print(
+        "Final command:",
+        embroidery_data["commands"][-1]
+    )
+
+    print("-------------------------------")
+
+    print("----- STITCH GENERATION -----")
+
+    print(
+        "Total running stitches:",
+        stitch_data["totalRunningStitches"]
+    )
+
+    print(
+        "Total fill stitches:",
+        stitch_data["totalFillStitches"]
+    )
+
+    print(
+        "Total generated stitches:",
+        stitch_data["totalStitches"]
+    )
+
+    print(
+        "Embroidery color groups:",
+        len(stitch_data["colorGroups"])
+    )
+
+    print(
+        "Row spacing:",
+        stitch_data["rowSpacingMM"],
+        "mm"
+    )
+
+    print(
+        "Maximum stitch length:",
+        stitch_data["maxStitchLengthMM"],
+        "mm"
+    )
+
+    for group in stitch_data["colorGroups"]:
+
+        print(
+            "Thread color:", group["color"],
+            "| Running paths:", len(group["runningPaths"]),
+            "| Fill paths:", len(group["fillPaths"]),
+            "| Running stitches:", group["runningStitchCount"],
+            "| Fill stitches:", group["fillStitchCount"],
+            "| Total stitches:", group["stitchCount"]
+        )
+
+    print("-----------------------------")
 
     total_contours = sum(
         len(region["contours"])
@@ -141,6 +248,7 @@ def process_image():
 
     encoded_image = encode_image(reduced_image)
 
+
     return jsonify({
         "success": True,
         "message": "Image processed successfully.",
@@ -148,9 +256,12 @@ def process_image():
         "height": height_mm,
         "colorCount": len(colors),
         "contourCount": total_contours,
-        "processedImage": encoded_image
+        "processedImage": encoded_image,
+        "stitchData": stitch_data,
+        "embroideryData": embroidery_data
     })
 
 
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5001)
