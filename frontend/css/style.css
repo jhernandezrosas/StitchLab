@@ -460,3 +460,42 @@ body {
 #processingMessage[hidden] {
     display: none;
 }
+
+.preview-options {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.preview-button {
+    padding: 10px 20px;
+    border: 1px solid #f2d5df;
+    border-radius: 8px;
+    background-color: white;
+    color: #333;
+    cursor: pointer;
+}
+
+.preview-button.active {
+    background-color: #ff97b5;
+    color: white;
+    border-color: #ff97b5;
+}
+
+/* image after colors */
+.preview-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#processedPreview {
+    object-fit: contain;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+#editorImage[hidden],
+#processedPreview[hidden] {
+    display: none;
+}

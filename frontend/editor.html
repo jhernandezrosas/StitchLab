@@ -43,6 +43,15 @@
                     No Image Selected
                 </p>
             </div>
+            <div class="preview-options">
+                <button id="originalView" class="preview-button active">
+                    Original Image
+                </button>
+
+                <button id="processedView" class="preview-button" disabled>
+                    Processed Image
+                </button>
+            </div>
         </section>
 
         <aside class = "editor-settings">
@@ -61,6 +70,11 @@
             <label class = "aspect-ratio-option">
                 <input type = "checkbox" id = "lockAspectRatio" checked>
                 Lock Aspect Ratio
+            </label>
+
+            <label class="aspect-ratio-option">
+                <input type="checkbox" id="removeBackground">
+                Remove Background
             </label>
             <p id="dimensionError" hidden><</p>
 
